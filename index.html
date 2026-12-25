@@ -2523,7 +2523,7 @@ function poster(){
  download.href=code.src=c.toDataURL();download.hidden=code.hidden=false;download.style.display='inline-block'
 }
 const ctx=sky.getContext('2d'),r=Math.random,tau=Math.PI*2
-let W,H,k=0,cloud=false,freeze=false,time=0,last=0
+let W,H,k=0,phase=0,cloud=false,freeze=false,time=0,last=0
 function resize(){let d=Math.min(devicePixelRatio,2);W=innerWidth;H=innerHeight;sky.width=W*d;sky.height=H*d;sky.style.width=W+'px';sky.style.height=H+'px';ctx.scale(d,d)}
 onresize=resize;resize()
 const palettes=[['#ffacbf','#ff708e','#ffc4ad','#fff0cb','#fff9ee','#e697ff'],['#77ddff','#678bff','#97faff','#fffceb','#ebfcff','#c49bff'],['#63ecc3','#2cb391','#ffc851','#ffdf8a','#fff3da','#ff3859'],['#619d79','#abe69d','#f7c46c','#ffedaa','#ffffe8','#ff7351']]
@@ -2614,7 +2614,8 @@ function frame(now){
  requestAnimationFrame(frame)
  let dt=Math.min(.12,(now-last)/1000);last=now
  if(!freeze)time+=dt
- k+=(Number(cloud)-k)*dt*4
+ if(!freeze)phase=Math.max(0,Math.min(1,phase+(cloud?1:-1)*dt/1.65))
+ k=phase*phase*(3-2*phase)
  let rect=space.getBoundingClientRect(),h=rect.height*.775,X=W/2,Y=rect.top+rect.height*.095,R=Math.min(W*.362,h*.415)
  ctx.clearRect(0,0,W,H);ctx.globalCompositeOperation='lighter'
  for(let [x,y,s,v] of stars){ctx.globalAlpha=.25+.45*s;dot(x*W+8*Math.sin(time*v+y*50),(y*H+time*(2+v*13))%H,1+s**6*3.5,4)}
@@ -2685,30 +2686,37 @@ function treeText(age,X,Y,h,R){
  }
  for(const {mask,w,h:height,pos,delay,pts,size} of rows){
   const t=age-delay
-  if(t<0)continue
-  const cy=Y+h*pos,settled=Math.min(1,Math.max(0,(t-1.6)*3))
+  if(t<0&&!k)continue
+  const cy=Y+h*pos,settled=Math.min(1,Math.max(0,(t-1.6)*3))*Math.max(0,1-k*60)
   ctx.save()
   ctx.translate(X,cy)
   ctx.save();ctx.scale(w*.72,height*.59)
   const shade=ctx.createRadialGradient(0,0,.12,0,0,1)
   shade.addColorStop(0,'#020403f5');shade.addColorStop(.67,'#020403b8');shade.addColorStop(1,'#02040300')
-  ctx.globalCompositeOperation='source-over';ctx.globalAlpha=Math.min(1,t*.84);ctx.fillStyle=shade;ctx.fillRect(-1,-1,2,2);ctx.restore()
+  ctx.globalCompositeOperation='source-over';ctx.globalAlpha=Math.max(0,Math.min(1,t*.84))*(1-k)**6;ctx.fillStyle=shade;ctx.fillRect(-1,-1,2,2);ctx.restore()
   if(settled){ctx.globalAlpha=settled;ctx.drawImage(mask,-w/2,-height/2,w,height)}
   for(let j=0;j<pts.length;j+=settled===1?39:1){
    const [x,y,a,v,s,col]=pts[j]
-   const progress=Math.min(1,(t-v*.55)/1.35)
-   if(progress<=0)continue
+   const progress=Math.max(0,Math.min(1,(t-v*.55)/1.35))
+   if(!progress&&!k)continue
+   let dx=x,dy=y
    if(settled<1){
     const f=(1-progress)**2,u=.12+.86*v,b=tau*(u*4.12+.12)+time*.34+progress*3.8
-    const dx=x*(1-f)+f*R*u*Math.sin(b)+Math.sin(a+t*4)*f*(1-f)*h*.6
-    const dy=y*(1-f)+f*((u-pos)*h+R*u*.19*Math.cos(b))+Math.cos(a+t*4)*f*(1-f)*h*.4
-    ctx.globalAlpha=(1-settled)*Math.min(1,progress*3);ctx.fillStyle=col;ctx.fillRect(dx,dy,s,s)
-    if(j%9===0)dot(dx,dy,3,3)
+    const tx=x*(1-f)+f*R*u*Math.sin(b)+Math.sin(a+t*4)*f*(1-f)*h*.6
+    const ty=y*(1-f)+f*((u-pos)*h+R*u*.19*Math.cos(b))+Math.cos(a+t*4)*f*(1-f)*h*.4
+    const orbit=a+time*.22,rad=R*1.49*Math.sqrt(v)
+    const twist=k*(1-k)*R*.78
+    dx=tx*(1-k)+rad*Math.cos(orbit)*k+twist*Math.sin(orbit)
+    dy=ty*(1-k)+(h*(.5-pos)+rad*.66*Math.sin(orbit))*k-twist*Math.cos(orbit)
+    const size=s*(1-.4*k)
+    ctx.globalAlpha=(1-settled)*Math.min(1,progress*3+k)*(.84-.48*k)
+    ctx.fillStyle=col;ctx.fillRect(dx,dy,size,size)
+    if(j%17===0)dot(dx,dy,3,3)
    }
-   if(progress===1){
+   if(progress===1&&(settled===1||j%39===0)){
     const pulse=(.5+.5*Math.sin(a+time*(2+v*2)))**5
-    ctx.globalAlpha=pulse*.85;dot(x,y,2+size*.07,3)
-    if(j%7===0&&pulse>.7)glint(x,y,size*.064)
+    ctx.globalAlpha=pulse*.85;dot(dx,dy,2+size*.07,3)
+    if(j%7===0&&pulse>.7)glint(dx,dy,size*.064)
    }
   }
   ctx.restore()
@@ -2724,7 +2732,7 @@ async function replay(){
  await readyTitle
  sig=""
  if(current!==sequence)return
- cloud=false;mode.textContent="✧ 星云";k=0
+ cloud=false;mode.textContent="✧ 星云";k=phase=0
  freeze=false;pause.textContent='Ⅱ 暂停'
  swarm=[]
  const mask=document.createElement('canvas')
@@ -2782,7 +2790,7 @@ replay()
 window.addEventListener('resize',()=>{swarm=[]})
 
 requestAnimationFrame(frame)
-mode.onclick=space.onclick=()=>{cloud=!cloud;mode.textContent=cloud?'✦ 圣诞树':'✧ 星云'}
+mode.onclick=space.onclick=()=>{freeze=false;pause.textContent="Ⅱ 暂停";cloud=!cloud;mode.textContent=cloud?'✦ 圣诞树':'✧ 星云'}
 pause.onclick=()=>{freeze=!freeze;pause.textContent=freeze?'▷ 继续':'Ⅱ 暂停'}
 })()
 </script></html>
