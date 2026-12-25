@@ -4,7 +4,7 @@
 .panel{position:fixed;inset:0;margin:auto;z-index:10;height:fit-content;max-height:92vh;max-height:92dvh;overflow:auto;box-shadow:0 0 0 200vmax #070412bc,0 20px 70px #0009;overscroll-behavior:contain}
 .panel[hidden]{display:none}body:has(.panel:not([hidden])){overflow:hidden}
 select{background:#161024;color:#ffe4d5;padding:10px;border:1px solid #ffffff35;border-radius:10px;width:100%;margin:6px 0 18px;font-size:16px}
-#editor button{min-width:38%}h1{overflow-wrap:anywhere;max-width:94vw}#sheet a{display:inline-block}#sky{pointer-events:none}#space{width:min(90vw,54vh);pointer-events:auto;cursor:pointer}
+#editor button{min-width:38%}h1{overflow-wrap:anywhere;max-width:94vw}#sheet a{display:inline-block}#sky{pointer-events:none;mix-blend-mode:screen}#space{width:min(90vw,54vh);pointer-events:auto;cursor:pointer}
 @media(max-height:680px){.panel{padding:16px}h2{font-size:18px}input,textarea{padding:8px;margin-bottom:8px}}
 footer{flex-wrap:wrap;gap:8px;padding:20px 10px}footer button,header button{padding:10px 14px}#share{display:none}body.online #share{display:inline-block}body.guest #share,body.guest #exportCard{display:none}
 @media(max-width:520px){header{letter-spacing:1px}header button{font-size:12px;padding:9px 8px;margin-left:4px}footer button{font-size:13px}}
@@ -2484,17 +2484,17 @@ function poster(){
  let x=rand()*1080,y=rand()*1050
  g.globalAlpha=.24+rand()*.6;glow(x,y,2+13*rand()**6,i%6)
  }
- for(let i=0;i<57000;i++){
+ for(let i=0;i<157000;i++){
  const t=Math.sqrt(rand()),band=i%10<5,floor=i%10>=8,v=rand(),noise=rand()+rand()+rand()-1.5
  let a=band?t*tau*3.88+.6+rand()*.11:v*tau
  let rad=floor?120+rand()*620:320*t*(band?1+.089*noise:Math.sqrt(rand())*.96)
  let x=540+rad*Math.sin(a),y=292+635*t+rad*.21*Math.cos(a)+(band?noise*31:0)
  if(floor)y=950+rad*.24*Math.cos(a)+noise*150
  const col=band?[0,1,2,3,4][i%5]:Math.floor(rand()*6)
- let size=.5+rand()**5*2.6
+ let size=i<57000?.5+rand()**5*2.6:.34+rand()*.48
  g.globalAlpha=(.28+rand()*.7)*(floor?.68:1)*(.77+.22*Math.cos(a))
  g.fillStyle=pal[col];g.fillRect(x,y,size,size)
- if(rand()<(band?.007:.025))glow(x,y,5+rand()**2*26,col)
+ if(i<57000&&rand()<(band?.007:.025))glow(x,y,5+rand()**2*26,col)
  }
  g.globalAlpha=1;glow(540,286,80,2);glow(540,286,43,3)
  g.beginPath();for(let j=0;j<10;j++){let a=j*tau/10-Math.PI/2,l=j%2?9:22;g.lineTo(540+Math.cos(a)*l,286+Math.sin(a)*l)}
@@ -2547,6 +2547,68 @@ function glint(x,y,l){
  ctx.fill()
 }
 
+// Fine needles, twin filaments and dust rendered together into a bounded light buffer.
+const extraCount=100000, fine=new Float32Array(extraCount*8)
+for(let i=0;i<extraCount;i++){
+ const j=i*8,noise=r()+r()+r()-1.5
+ let y=.045+.94*Math.sqrt(r()),a=r()*tau,rad=y,brightness=.19,col=0
+ if(i<57000){
+  const tier=Math.floor(y*13),arm=Math.floor(r()*(9+tier*2)),t=Math.sqrt(r())
+  a=tier*2.4+tau*arm/(9+tier*2)+.25*t+.16*noise
+  y=(tier+.38+.65*t*t+.25*noise)/13
+  rad=y*(.24+.76*t+.05*noise)
+  col=r()<.78?0:r()<.8?1:3
+  brightness=(.06+.25*t**5)*(.1+r())
+ }else if(i<83000){
+  a=tau*(y*4.12+.12)+.045*noise
+  rad=y*(1.07+.036*Math.sin(3*a)+.022*noise)
+  y+=(i%2?1:-1)*(.014+.009*Math.cos(3*a))+.005*noise
+  col=i%2?2:1;brightness=.23
+ }else{
+  rad=.32+1.92*r();y=1.026+.059*noise+.034*Math.sin(8*rad+a*3)
+  col=i%5;brightness=.06+.52*r()**6
+ }
+ const b=r()*tau,d=1.58*Math.sqrt(r())
+ fine.set([rad*Math.sin(a),rad*Math.cos(a),y,brightness,col,d*Math.sin(b),d*Math.cos(b),r()],j)
+}
+const layer=document.createElement('canvas'),lc=layer.getContext('2d')
+let buf
+const rgb=palettes.map(p=>p.map(hex=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16))))
+function micro(h,R,X,Y,age,turn){
+ const res=Math.min(2,880/h),w=Math.ceil(Math.min(W,4.8*R)*res),hh=Math.ceil(h*1.46*res)
+ if(layer.width!==w||layer.height!==hh){
+  layer.width=w;layer.height=hh;buf=lc.createImageData(w,hh)
+ }
+ const data=buf.data;data.fill(0)
+ const cs=Math.cos(turn),sn=Math.sin(turn),fc=Math.cos(turn*.38),fs=Math.sin(turn*.38)
+ const cc=Math.cos(time*.22),ss=Math.sin(time*.22),colors=rgb[saved[4]]
+ const gain=Math.min(2.2,(h*res/605)**1.6),mix=k<.001?0:k
+ for(let j=0;j<fine.length;j+=8){
+  const floor=j>=83000*8,x=fine[j],z=fine[j+1],y=fine[j+2],v=fine[j+7]
+  let dx=floor?x*fc+z*fs:x*cs+z*sn,dz=floor?z*fc-x*fs:z*cs-x*sn
+  let dy=y*h+dz*R*(floor?.135:.19),fade=1
+  if(age<2.9){
+   fade=Math.min(1,Math.max(0,(age-(floor?0:1-y)*1.55-v*.25)/1.03))
+   if(!fade)continue
+   const f=(1-fade)**2
+   dx+=f*Math.sin(v*16+turn*8);dy+=(h-dy)*f
+  }
+  if(mix){
+   dx+=(fine[j+5]*cc+fine[j+6]*ss-dx)*mix
+   dy+=(h*.5+R*.66*(fine[j+6]*cc-fine[j+5]*ss)-dy)*mix
+  }
+  const px=w*.5+dx*R*res,py=(dy+.2*h)*res,ix=Math.floor(px),iy=Math.floor(py)
+  if(ix<0||ix>=w-1||iy<0||iy>=hh-1)continue
+  const color=colors[fine[j+4]],power=2.1*fine[j+3]*gain*fade*(.85+.32*dz)*(.84+.16*Math.sin(time*2+v*45))
+  const u=px-ix,t=py-iy
+  for(let n=0;n<4;n++){
+   const p=4*((iy+(n>>1))*w+ix+(n&1)),m=power*(n&1?u:1-u)*(n&2?t:1-t)
+   data[p]+=color[0]*m;data[p+1]+=color[1]*m;data[p+2]+=color[2]*m;data[p+3]=Math.min(255,data[p+3]+70)
+  }
+ }
+ lc.putImageData(buf,0,0);ctx.globalAlpha=1;ctx.drawImage(layer,X-w/res/2,Y-.2*h,w/res,hh/res)
+}
+
 function frame(now){
  requestAnimationFrame(frame)
  let dt=Math.min(.12,(now-last)/1000);last=now
@@ -2557,12 +2619,13 @@ function frame(now){
  for(let [x,y,s,v] of stars){ctx.globalAlpha=.25+.45*s;dot(x*W+8*Math.sin(time*v+y*50),(y*H+time*(2+v*13))%H,1+s**6*3.5,4)}
  const age=time-start,scale=Math.min(1.55,Math.max(.83,h/315)),palette=palettes[saved[4]]
  const turn=time*.34
+ micro(h,R,X,Y,age,turn)
  for(let [y,a,rho,c,s,v,type] of points){
   const floor=type>7,band=type<5
   const fly=Math.max(0,1-Math.max(0,age-(floor?0:1-y)*1.55-v*.25)/1.03)**2
   const angle=a+turn*(floor?.38:1)-fly*4.7,z=Math.cos(angle)
   const distance=R*(rho+fly*(.35+v))
-  const b=v*50+time*.22,rr=R*Math.sqrt(y)*1.49
+  const b=v*50+time*.22,rr=k>.001?R*Math.sqrt(y)*1.49:0
   let x=X+Math.sin(angle)*distance*(1-k)+k*rr*Math.cos(b)
   let py=Y+(h*(y+(1-y)*fly)+distance*z*(floor?.135:.19))*(1-k)+k*(h*.5+rr*Math.sin(b)*.66)
   let pulse=.5+.5*Math.sin(time*(1+v*2)+a*7+v*40)
