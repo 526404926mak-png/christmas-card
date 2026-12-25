@@ -228,9 +228,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <header><span>✧ 星河来信</span><div><button id="replay">↻ 重播</button><button id="mode">✧ 星云</button><button id="pause">Ⅱ 暂停</button></div></header>
 <main><small>MERRY CHRISTMAS</small><h1 id="titleText"></h1><div id="space"></div><article><div id="who"></div><div id="words"></div><div id="by"></div></article></main>
 <footer><button id="edit" class="gold">✎　编辑贺卡</button><button id="exportCard">下载成品</button><button class="gold" id="share">二维码海报</button></footer>
-<section hidden class="panel" role="dialog" id="editor"><h2>写一封星河来信</h2>
+<section hidden class="panel" role="dialog" id="editor"><h2>写一封星河来信</h2><button type="button" id="recover" style="margin-bottom:10px">从旧链接恢复</button>
 <label>标题<input maxlength="16" required value="Merry Christmas"></label><label>送给<input maxlength="16" value="亲爱的你"></label><label>祝福语<textarea rows="3" required maxlength="100">愿每一片雪花，都带来你期待的好消息。</textarea></label><label>署名<input maxlength="16" value="想念你的人"></label><label>星光配色<select id="theme"><option>玫瑰金</option><option>冰雪蓝</option><option>松绿鎏金</option><option selected>星河流金</option></select></label><div id="error" role="alert"></div><button type="button" id="cancel">取消</button> <button class="gold" id="save">保存并预览</button></section>
-<section hidden class="panel" role="dialog" id="sheet"><h2>星河分享海报</h2><img id="code" alt="圣诞树二维码海报"><p id="note"></p><label>动态贺卡网址（选填）<input type="url" id="address" placeholder="https://…"></label><button id="refresh">更新海报</button> <a class="gold" download="星河来信.png" id="download">保存海报</a> <button id="done">完成</button><p>也可长按图片保存。扫码者可读取祝福内容。</p></section>
+<section hidden class="panel" role="dialog" id="sheet"><h2>星河分享海报</h2><img id="code" alt="圣诞树二维码海报"><p id="note"></p><button id="copyCard">复制链接</button> <a class="gold" download="星河来信.png" id="download">保存海报</a> <button id="done">完成</button><p>也可长按图片保存。扫码者可读取祝福内容。</p></section>
 <script>//---------------------------------------------------------------------
 //
 // QR Code Generator for JavaScript
@@ -2560,30 +2560,34 @@ $('save').onclick=()=>{
  saved=v;render();editor.hidden=true;document.body.classList.remove('guest');$('edit').textContent='✎　编辑贺卡';scrollTo(0,0);replay()
  try{localStorage.setItem(key,JSON.stringify(saved))}catch{}
 }
-const address=$('address'),note=$('note')
-share.onclick=()=>{
- sheet.hidden=false;sheet.scrollTop=0
- if(!address.value&&location.protocol==='https:'&&!/^(localhost|127\.0\.0\.1)$/.test(location.hostname))address.value=location.href.split(/[?#]/)[0]+'?v=lite1'
- poster()
-}
-address.onchange=poster
-$('refresh').onclick=poster
-address.oninput=()=>{download.hidden=true;download.style.display='none';code.hidden=true;note.textContent='请点击更新海报'}
-function poster(){
- const [title,to,msg,from,id]=saved,base=address.value.trim()
- const q=qrcode(0,'M')
+const base='https://526404926mak-png.github.io/christmas-card/?v=qr2',note=$('note')
+const publicLink=()=>base+'#'+btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(saved))))
+$('recover').onclick=()=>{
+ const raw=prompt('粘贴从微信白屏页复制的完整链接。只读取 # 后的贺卡内容。')
+ if(!raw)return
  try{
- let payload=[title,to&&'致 '+to,msg,from&&'—— '+from].filter(Boolean).join('\n')
- if(base){
- const url=new URL(base)
- if(url.protocol!=='https:'||url.username||url.password||url.href.length>350)throw Error()
- url.hash=btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(saved))))
- payload=url.href
- }
+ const fragment=new URL(raw.trim()).hash.slice(1)
+ const a=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(decodeURIComponent(fragment)),c=>c.charCodeAt(0))))
+ if(!Array.isArray(a)||![4,5].includes(a.length)||!fields.every((f,i)=>typeof a[i]==='string'&&a[i].length<=f.maxLength)||!a[0]||!a[2])throw Error()
+ fields.forEach((f,i)=>f.value=a[i])
+ theme.selectedIndex=[1,2,3].includes(a[4])?a[4]:0
+ $('error').textContent='已恢复，请核对后保存并重新生成海报。'
+ }catch{$('error').textContent='未找到完整贺卡内容，请检查链接是否包含 # 后面的文字。'}
+}
+$('copyCard').onclick=async()=>{
+ try{await navigator.clipboard.writeText(publicLink());note.textContent='已复制专属贺卡链接'}catch{prompt('长按复制贺卡链接',publicLink())}
+}
+share.onclick=()=>{sheet.hidden=false;sheet.scrollTop=0;poster()}
+function poster(){
+ const [title,to,msg,from,id]=saved
+ const q=qrcode(0,'M')
+ code.hidden=true;download.style.display='none'
+ try{
+ const payload=publicLink()
  qrcode.stringToBytes=qrcode.stringToBytesFuncs['UTF-8']
  q.addData(payload);q.make()
  }catch{
- note.textContent='请填写有效的 HTTPS 贺卡网址，或留空生成文字码。';return
+ note.textContent='二维码生成失败，请复制链接分享。';return
  }
  const c=document.createElement('canvas'),g=c.getContext('2d')
  c.width=2160;c.height=2880;g.scale(2,2)
@@ -2636,7 +2640,7 @@ function poster(){
  line(from?'查收「'+from+'」的圣诞树':'查收你的圣诞树',400,1220,'bold 31px sans-serif','#fff6ed',600)
  line(base?'旋转赏树 · 赏星河粒子 · 读冬日祝福':'长按识别二维码，读冬日祝福',400,1280,'24px sans-serif','#c9bdb6')
  line(theme.options[id].text+' · 专属星河祝福',400,1328,'21px sans-serif','#a8998c')
- note.textContent=base?'扫码打开动态贺卡，请先确认网址已发布。':'文字码 · 扫码可读祝福。填写新版贺卡网址可改为动态网页码。'
+ note.textContent='扫码打开动态贺卡 · 526404926mak-png.github.io'
  download.href=code.src=c.toDataURL();download.hidden=code.hidden=false;download.style.display='inline-block'
 }
 const ctx=sky.getContext('2d'),r=Math.random,tau=Math.PI*2
