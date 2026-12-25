@@ -1,6 +1,6 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>星河来信 · 圣诞贺卡</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 58%,#39203e,#130f24 49%,#070715 90%);color:#fff5e9;font:16px system-ui;min-height:100vh}canvas{position:fixed;inset:0;touch-action:pan-y}header,footer,main{position:relative;display:flex;align-items:center}header{padding:22px 4%;justify-content:space-between;letter-spacing:4px;font-family:serif}button,a{cursor:pointer;border:1px solid #ffdfdb45;border-radius:32px;color:inherit;background:#241d32ba;padding:12px 22px;font:14px system-ui;text-decoration:none}button:hover,a:hover{filter:brightness(1.22)}header button{padding:9px 15px;margin-left:8px}main{pointer-events:none;flex-direction:column;text-align:center;margin-top:1vh;font-family:Georgia,'Songti SC',serif}small{color:#edbdad;letter-spacing:5px;font:12px Georgia;letter-spacing:5px}h1{font-size:clamp(30px,5.4vh,64px);font-weight:400;letter-spacing: .17em;margin:12px 0;color:#ffe0cb;text-shadow:0 0 25px #fa998888}#space{height:49vh;height:49svh}article{font-family:StarSong,Georgia,'Songti SC',serif;font-size:clamp(16px,2.2vh,21px);font-weight:400;-webkit-text-size-adjust:100%;text-size-adjust:100%;width:min(90%,580px);line-height:1.8;letter-spacing:2px;overflow-wrap:anywhere}#words{text-wrap:balance;white-space:pre-line;margin:6px 0}footer{justify-content:center;gap:12px;padding:24px 0 32px}.gold{background:linear-gradient(110deg,#ffe4bd,#ffbbbf);color:#321b28;border:0}.panel{background:#21192f;color:inherit;border:1px solid #ffffff30;width:min(92%,390px);border-radius:24px;padding:26px;text-align:center}dialog::backdrop{background:#060313bb;backdrop-filter:blur(7px)}label{display:block;text-align:left;color:#f3cfbf;font-size:14px}input,textarea{width:100%;padding:12px;border:1px solid #ffffff30;border-radius:10px;background:#120e20;color:white;margin:6px 0 14px;font:16px system-ui}h2{font-weight:400;margin:0 0 20px}img{width:85%;border-radius:10px}p{font-size:14px;color:#edcfc4}body.guest .edit{display:none} @media(max-width:600px),(max-height:750px){header{padding:14px 4%;font-size:14px}header button{padding:8px 10px;font-size:12px}#space{height:45svh}footer{padding:18px 0}small{font-size:10px}h1{font-size:30px}}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 58%,#39203e,#130f24 49%,#070715 90%);color:#fff5e9;font:16px system-ui;min-height:100vh}canvas{position:fixed;inset:0;touch-action:pan-y}header,footer,main{position:relative;display:flex;align-items:center}header{padding:22px 4%;justify-content:space-between;letter-spacing:4px;font-family:serif}button,a{cursor:pointer;border:1px solid #ffdfdb45;border-radius:32px;color:inherit;background:#241d32ba;padding:12px 22px;font:14px system-ui;text-decoration:none}button:hover,a:hover{filter:brightness(1.22)}header button{padding:9px 15px;margin-left:8px}main{pointer-events:none;flex-direction:column;text-align:center;margin-top:1vh;font-family:Georgia,'Songti SC',serif}small{color:#edbdad;letter-spacing:5px;font:12px Georgia;letter-spacing:5px}h1{font-size:clamp(30px,5.4vh,64px);font-weight:400;letter-spacing: .17em;margin:12px 0;color:#ffe0cb;text-shadow:0 0 25px #fa998888}#space{height:49vh;height:49svh}article{font-family:StarSong,Georgia,'Songti SC',serif;font-size:clamp(16px,2.2vh,21px);font-weight:400;-webkit-text-size-adjust:100%;text-size-adjust:100%;width:min(90%,580px);line-height:1.8;letter-spacing:2px;overflow-wrap:anywhere}#words,#by{text-align:center}#words{text-wrap:balance;white-space:pre-line;margin:6px 0}footer{justify-content:center;gap:12px;padding:24px 0 32px}.gold{background:linear-gradient(110deg,#ffe4bd,#ffbbbf);color:#321b28;border:0}.panel{background:#21192f;color:inherit;border:1px solid #ffffff30;width:min(92%,390px);border-radius:24px;padding:26px;text-align:center}dialog::backdrop{background:#060313bb;backdrop-filter:blur(7px)}label{display:block;text-align:left;color:#f3cfbf;font-size:14px}input,textarea{width:100%;padding:12px;border:1px solid #ffffff30;border-radius:10px;background:#120e20;color:white;margin:6px 0 14px;font:16px system-ui}h2{font-weight:400;margin:0 0 20px}img{width:85%;border-radius:10px}p{font-size:14px;color:#edcfc4}body.guest .edit{display:none} @media(max-width:600px),(max-height:750px){header{padding:14px 4%;font-size:14px}header button{padding:8px 10px;font-size:12px}#space{height:45svh}footer{padding:18px 0}small{font-size:10px}h1{font-size:30px}}
 .panel{position:fixed;inset:0;margin:auto;z-index:10;height:fit-content;max-height:92vh;max-height:92dvh;overflow:auto;box-shadow:0 0 0 200vmax #070412bc,0 20px 70px #0009;overscroll-behavior:contain}
 .panel[hidden]{display:none}body:has(.panel:not([hidden])){overflow:hidden}
 select{background:#161024;color:#ffe4d5;padding:10px;border:1px solid #ffffff35;border-radius:10px;width:100%;margin:6px 0 18px;font-size:16px}
@@ -229,7 +229,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <main><small>MERRY CHRISTMAS</small><h1 id="titleText"></h1><div id="space"></div><article><div id="who"></div><div id="words"></div><div id="by"></div></article></main>
 <footer><button id="edit" class="gold">✎　编辑贺卡</button><button id="exportCard">下载成品</button><button class="gold" id="share">二维码海报</button></footer>
 <section hidden class="panel" role="dialog" id="editor"><h2>写一封星河来信</h2><button type="button" id="recover" style="margin-bottom:10px">从旧链接恢复</button>
-<label>标题<input maxlength="16" required value="Merry Christmas"></label><label>送给<input maxlength="16" value="亲爱的你"></label><label>祝福语<textarea rows="3" required maxlength="100">愿每一片雪花，都带来你期待的好消息。</textarea></label><label>署名<input maxlength="16" value="想念你的人"></label><label>星光配色<select id="theme"><option>玫瑰金</option><option>冰雪蓝</option><option>松绿鎏金</option><option selected>星河流金</option></select></label><div id="error" role="alert"></div><button type="button" id="cancel">取消</button> <button class="gold" id="save">保存并预览</button></section>
+<label>标题<input maxlength="16" required value="Merry Christmas"></label><label>送给<input maxlength="16" value="亲爱的你"></label><label>祝福语<textarea rows="3" required maxlength="100">愿每一片雪花
+都带来你期待的好消息</textarea></label><label>署名<input maxlength="16" value="想念你的人"></label><label>星光配色<select id="theme"><option>玫瑰金</option><option>冰雪蓝</option><option>松绿鎏金</option><option selected>星河流金</option></select></label><div id="error" role="alert"></div><button type="button" id="cancel">取消</button> <button class="gold" id="save">保存并预览</button></section>
 <section hidden class="panel" role="dialog" id="sheet"><h2>星河分享海报</h2><img id="code" alt="圣诞树二维码海报"><p id="note"></p><button id="copyCard">复制链接</button> <a class="gold" download="星河来信.png" id="download">保存海报</a> <button id="done">完成</button><p>也可长按图片保存。扫码者可读取祝福内容。</p></section>
 <script>//---------------------------------------------------------------------
 //
@@ -2532,6 +2533,7 @@ var qrcode = function() {
 const $=id=>document.getElementById(id)
 const [editor,sheet,theme,sky,space,mode,pause,share,download,code]=['editor','sheet','theme','sky','space','mode','pause','share','download','code'].map($)
 const fields=[...editor.querySelectorAll('input,textarea')]
+const normalizeWish=a=>{if(Array.isArray(a)&&a[2]==='愿每一片雪花，都带来你期待的好消息。')a[2]='愿每一片雪花\n都带来你期待的好消息'}
 const values=()=>[...fields.map(f=>f.value.trim()),theme.selectedIndex]
 const key='starmail-v2'
 let saved=values()
@@ -2540,6 +2542,7 @@ try{
  if(location.protocol==='https:')document.body.classList.add('online')
  const hash=document.documentElement.dataset.letter||location.hash.slice(1)
  const a=JSON.parse(hash?new TextDecoder().decode(Uint8Array.from(atob(hash),c=>c.charCodeAt(0))):localStorage.getItem(key))
+ normalizeWish(a)
  if(Array.isArray(a)&&[4,5].includes(a.length)&&fields.every((f,i)=>typeof a[i]==='string'&&a[i].length<=f.maxLength)){
  if(a[0]==='圣诞快乐')a[0]='Merry Christmas';saved=[...a.slice(0,4),[1,2,3].includes(a[4])?a[4]:0];restore()
  if(hash){document.body.classList.add('guest');$('edit').textContent='制作我的贺卡'}
@@ -2560,7 +2563,7 @@ $('save').onclick=()=>{
  saved=v;render();editor.hidden=true;document.body.classList.remove('guest');$('edit').textContent='✎　编辑贺卡';scrollTo(0,0);replay()
  try{localStorage.setItem(key,JSON.stringify(saved))}catch{}
 }
-const base='https://526404926mak-png.github.io/christmas-card/?v=qr2',note=$('note')
+const base='https://526404926mak-png.github.io/christmas-card/?v=wish3',note=$('note')
 const publicLink=()=>base+'#'+btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(saved))))
 $('recover').onclick=()=>{
  const raw=prompt('粘贴从微信白屏页复制的完整链接。只读取 # 后的贺卡内容。')
@@ -2568,6 +2571,7 @@ $('recover').onclick=()=>{
  try{
  const fragment=new URL(raw.trim()).hash.slice(1)
  const a=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(decodeURIComponent(fragment)),c=>c.charCodeAt(0))))
+ normalizeWish(a)
  if(!Array.isArray(a)||![4,5].includes(a.length)||!fields.every((f,i)=>typeof a[i]==='string'&&a[i].length<=f.maxLength)||!a[0]||!a[2])throw Error()
  fields.forEach((f,i)=>f.value=a[i])
  theme.selectedIndex=[1,2,3].includes(a[4])?a[4]:0
